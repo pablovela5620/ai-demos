@@ -25,7 +25,10 @@ build:
       then: export TORCH_CUDA_ARCH_LIST="8.6;8.9;12.0"
     - if: target_platform == "linux-aarch64"
       then: export TORCH_CUDA_ARCH_LIST="12.1"
-    - export MAX_JOBS=${CPU_COUNT:-4}
+    # setup.py compiles all extensions at once, MAX_JOBS nvcc processes each, and one sm_89 nvcc process for three
+    # archs needs several GB. 4 jobs, or parallel extensions, ran out of a 16 GB hosted runner's memory.
+    - export EXT_PARALLEL=1
+    - export MAX_JOBS=2
     - ${{ PYTHON }} -m pip install . --no-deps --no-build-isolation -v
   variant:
     use_keys:
