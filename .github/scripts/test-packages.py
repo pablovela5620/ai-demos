@@ -29,7 +29,7 @@ def main(argv: list[str]) -> int:
     if not packages:
         print(f"no {', '.join(argv[2:])} package under {output_dir}: nothing to test")
     for package in packages:
-        channels: list[str] = ["-c", str(output_dir), "-c", "https://prefix.dev/ai-demos", "-c", "conda-forge"]
+        channels: list[str] = ["-c", str(output_dir.resolve()), "-c", "https://prefix.dev/ai-demos", "-c", "conda-forge"]
         subprocess.run(["rattler-build", "test", *channels, "--package-file", str(package)], check=True)
         print(f"{package.name}: recipe tests passed")
     return 0
