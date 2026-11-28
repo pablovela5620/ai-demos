@@ -1,40 +1,33 @@
 # rerun-canonical: the stock rerun command line with every examples-monorepo viewer extension
-# (packages/canonical-viewer). Built on our own machines with that package's recipe (linux-64 on the 5090 box,
-# linux-aarch64 on the Spark, osx-arm64 on the Mac mini); this recipe repackages the three binaries from the release
-# below. osx-arm64 is published through the macOS staging job.
+# (packages/canonical-viewer), built from source of the public monorepo at `commit`: its own recipe's steps
+# (packages/canonical-viewer/recipe), with Brush at the monorepo's recipes/brush-src pin and patch. A release is a pull
+# request that moves `commit` and the archive's sha256 and raises the build number (README, "Canonical viewer").
+# osx-arm64 is published through the macOS staging job.
 context:
   version: "0.44.0"
-  # examples-monorepo commit the binaries were built from; the release is rerun-canonical-<version>-<commit>.
-  commit: "23b25e2"
-  release: https://github.com/pablovela5620/ai-demos/releases/download/rerun-canonical-${{ version }}-${{ commit }}
+  commit: 3931c854e6f07a0fce5e8abed4c29ad79a809ce8
+  # The rev of the monorepo's recipes/brush-src/recipe.yaml at `commit`.
+  brush_rev: 1388f74c6fe0236f68ee4915564bf00e9d2e3747
 
 package:
   name: rerun-canonical
   version: ${{ version }}
 
 source:
-  - if: target_platform == "linux-64"
-    then:
-      url: ${{ release }}/rerun-canonical-${{ version }}-${{ commit }}-linux-64.tar.gz
-      sha256: b9dc3a5ede9ae5b1a507d424d16cdb1d2757af5c55982621d0ed21ee8cc2963c
-  - if: target_platform == "linux-aarch64"
-    then:
-      url: ${{ release }}/rerun-canonical-${{ version }}-${{ commit }}-linux-aarch64.tar.gz
-      sha256: 43ecadd51f2ca69f21d635a732ef4e75c6e4046194dfe1b9965bccd14070c6cf
-  - if: target_platform == "osx-arm64"
-    then:
-      url: ${{ release }}/rerun-canonical-${{ version }}-${{ commit }}-osx-arm64.tar.gz
-      sha256: fe3e3b1be45d50d9c15b78066a068236c82eec87ab99997c7c5bd27bda6472e2
+  - url: https://github.com/rerun-io/examples-monorepo/archive/${{ commit }}.tar.gz
+    sha256: d184efa37ee73f9e25d468e5be1e187878a5cf49743f4a20e9f4bd44e174478c
+    target_directory: monorepo
+  - url: https://github.com/ArthurBrussee/brush/archive/${{ brush_rev }}.tar.gz
+    sha256: 3ec885f92f45a1a321ce58ca01deefd86a671d468b27abf942f65a3bf2c15101
+    target_directory: brush-src
 
 build:
-  # The examples-monorepo recipe's build number (raised for every extension or patch change at one Rerun tag).
-  number: 3
-  string: canonical_${{ commit }}_${{ build_number }}
+  # Continues the series of this package (raise it with every release: the commit alone does not order builds).
+  number: 4
+  string: canonical_${{ commit[:7] }}_${{ build_number }}
   skip: target_platform not in ["linux-64", "linux-aarch64", "osx-arm64"]
   script:
-    # The tarball holds bin/rerun-canonical; rattler-build strips its single top directory.
-    - install -d "$PREFIX/bin"
-    - install -m 755 rerun-canonical "$PREFIX/bin/rerun-canonical"
+    file: build.sh
   dynamic_linking:
     missing_dso_allowlist:
       - "*/libSystem.B.dylib"
@@ -47,13 +40,32 @@ build:
       - "*/ld-linux-*.so*"
 
 requirements:
-  # The run dependencies of the examples-monorepo build; winit loads the X11 and Wayland libraries at run time (dlopen).
-  run:
+  build:
+    # The toolchain and C library floor of the monorepo's build: glibc 2.28 (the sysroot's run export adds
+    # `__glibc >=2.28`) and macOS 11, named here because the repository's conda_build_config.yaml (gcc and a 2.17
+    # sysroot for every platform) overrides a recipe's variants.yaml.
     - if: linux
       then:
-        - libgcc >=16
-        - libstdcxx >=16
-        - libudev1 >=257.13
+        - ${{ compiler('c') }}
+        - ${{ compiler('cxx') }}
+        - sysroot_${{ target_platform }} 2.28.*
+      else:
+        - clang_osx-arm64
+        - clangxx_osx-arm64
+        - macosx_deployment_target_osx-arm64 11.0.*
+    - rust 1.98.*
+    - python 3.12.*
+    - tyro >=0.9.1,<0.10
+    - git
+    - patch
+    - cmake
+    - pkg-config
+    - if: linux and x86_64
+      then: nasm
+  host:
+    - if: linux
+      then:
+        - libudev 257.*
         - libxkbcommon
         - wayland
         - xorg-libx11
@@ -61,10 +73,17 @@ requirements:
         - xorg-libxi
         - xorg-libxinerama
         - xorg-libxrandr
-        # The binaries are linked against a glibc 2.28 sysroot (examples-monorepo recipe/variants.yaml).
-        - __glibc >=2.28
-    - if: osx
-      then: __osx >=11.0
+  # winit loads the X11 and Wayland libraries at run time (dlopen), so rattler-build's overdepending warnings are expected.
+  run:
+    - if: linux
+      then:
+        - libxkbcommon
+        - wayland
+        - xorg-libx11
+        - xorg-libxcursor
+        - xorg-libxi
+        - xorg-libxinerama
+        - xorg-libxrandr
 
 tests:
   - script:

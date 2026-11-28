@@ -45,6 +45,20 @@ Built `.conda` packages are written to `output/`.
 2. If `version` changed, update the `sha256` hash for each source archive.
 3. Push to `main` — CI will build and upload the new version automatically.
 
+**Canonical viewer** — `rerun-canonical` and `gradio-rerun-canonical` build from source of the public
+[examples-monorepo](https://github.com/rerun-io/examples-monorepo) at one commit (its `packages/canonical-viewer`
+recipe steps and `recipes/gradio-rerun-src` build script). A release is one pull request that changes both recipes
+together:
+
+1. Set `commit` to the full monorepo commit and update the archive's `sha256` in both
+   (`curl -sL https://github.com/rerun-io/examples-monorepo/archive/<commit>.tar.gz | sha256sum`).
+2. Copy any changed pin from the monorepo at that commit: `brush_rev` and its archive hash
+   (`recipes/brush-src/recipe.yaml`), `gradio_rerun_rev` and the npm tarball (`recipes/gradio-rerun-src/recipe.yaml`),
+   and the build requirements of both monorepo recipes.
+3. Raise both `build.number`s; `version` stays the Rerun tag. The build string is `canonical_<commit[:7]>_<number>`.
+4. After the upload, osx-arm64 `rerun-canonical` goes through the macOS staging below. Then the monorepo moves its
+   `gradio-rerun-canonical` pins in a normal pull request.
+
 ## Adding a new recipe
 
 1. Create `recipes/<name>/recipe.yaml` following the [rattler-build recipe format](https://rattler-build.readthedocs.io/en/latest/reference/recipe_file/).
