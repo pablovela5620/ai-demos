@@ -5,7 +5,7 @@
 context:
   version: "0.44.0"
   # examples-monorepo commit the binaries were built from; the release is rerun-canonical-<version>-<commit>.
-  commit: "a61ddc2"
+  commit: "23b25e2"
   release: https://github.com/pablovela5620/ai-demos/releases/download/rerun-canonical-${{ version }}-${{ commit }}
 
 package:
@@ -16,19 +16,19 @@ source:
   - if: target_platform == "linux-64"
     then:
       url: ${{ release }}/rerun-canonical-${{ version }}-${{ commit }}-linux-64.tar.gz
-      sha256: 7dec6e6275a881a6f652cb4bd69f3e918aed2e9b064042caaf80b47c5ad289a8
+      sha256: b9dc3a5ede9ae5b1a507d424d16cdb1d2757af5c55982621d0ed21ee8cc2963c
   - if: target_platform == "linux-aarch64"
     then:
       url: ${{ release }}/rerun-canonical-${{ version }}-${{ commit }}-linux-aarch64.tar.gz
-      sha256: 61821ad06bceebe7302caa2a466958c39b03927e73541a00c70d853bc9126f7d
+      sha256: 43ecadd51f2ca69f21d635a732ef4e75c6e4046194dfe1b9965bccd14070c6cf
   - if: target_platform == "osx-arm64"
     then:
       url: ${{ release }}/rerun-canonical-${{ version }}-${{ commit }}-osx-arm64.tar.gz
-      sha256: b41e24b769455c7b1dfda097bcd1991c34841a94c4c67ef5205ea1ce361eda7a
+      sha256: fe3e3b1be45d50d9c15b78066a068236c82eec87ab99997c7c5bd27bda6472e2
 
 build:
   # The examples-monorepo recipe's build number (raised for every extension or patch change at one Rerun tag).
-  number: 2
+  number: 3
   string: canonical_${{ commit }}_${{ build_number }}
   skip: target_platform not in ["linux-64", "linux-aarch64", "osx-arm64"]
   script:
