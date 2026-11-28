@@ -89,7 +89,7 @@ Pull requests trigger builds without storing package artifacts. Push artifacts a
 Validate macOS changes on the fleet Mac mini. Hosted macOS runners are excluded
 to avoid private-repository usage costs. In a checkout on that machine, run
 `pixi run check`, `pixi run test-blender-package`, then
-`TARGET_PLATFORM=osx-arm64 pixi run ci-build`.
+`TARGET_PLATFORM=osx-arm64 pixi run ci-build` and `pixi run test-canonical-packages`.
 
 Publish tested macOS packages through the same CI publisher as Linux. The
 staging job accepts only the packages it allowlists (`paseo`, `claude-code`,
