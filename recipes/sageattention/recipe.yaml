@@ -18,9 +18,9 @@ build:
   string: py312_torch212_cuda130_h${{ hash }}_${{ build_number }}
   skip: target_platform == "osx-arm64" or cuda_compiler == "None" or cuda_compiler_version != "13.0"
   script:
-    # setup.py builds sm_XXa cubins, which run only on that exact compute capability, and no usable PTX, so
-    # every GPU needs its own entry. sm_90 is left out: it adds an extension linked to libcuda, which no
-    # target GPU (RTX 3060, RTX 4090, RTX 5090, GB10) needs.
+    # setup.py builds Blackwell as sm_120a/sm_121a cubins, which run only on that exact compute capability, and
+    # no PTX, so 12.0 and 12.1 each need an entry. sm_90 is left out: it adds an extension linked to libcuda,
+    # which no target GPU (RTX 3060, RTX 4090, RTX 5090, GB10) needs.
     - if: target_platform == "linux-64"
       then: export TORCH_CUDA_ARCH_LIST="8.6;8.9;12.0"
     - if: target_platform == "linux-aarch64"
@@ -39,6 +39,7 @@ requirements:
     - ${{ compiler('cuda') }}
     - ${{ compiler('cxx') }}
     - ${{ compiler('c') }}
+    - ${{ stdlib('c') }}
     - ninja
   host:
     - python 3.12.*
@@ -56,6 +57,14 @@ requirements:
     - setuptools
     - wheel
     - pip
+  # torch's headers include these; the extensions link only libtorch, libc10 and libcudart.
+  ignore_run_exports:
+    from_package:
+      - cuda-nvrtc-dev
+      - libcublas-dev
+      - libcusparse-dev
+      - libcusolver-dev
+      - libcurand-dev
   run:
     - python 3.12.*
     - pytorch-gpu >=2.12,<2.13
