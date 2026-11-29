@@ -23,7 +23,7 @@ source:
 
 build:
   # Continues the series of this package (raise it with every release: the commit alone does not order builds).
-  number: 5
+  number: 6
   string: canonical_${{ commit[:7] }}_${{ build_number }}
   skip: target_platform not in ["linux-64", "linux-aarch64", "osx-arm64"]
   script:

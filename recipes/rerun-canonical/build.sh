@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The steps of examples-monorepo packages/canonical-viewer/recipe/recipe.yaml, on the source archive, plus the release
-# checks: no compiler-cache path in the binary, and (Linux) no glibc symbol above the 2.28 floor.
+# checks: no compiler-cache path and no build prefix in the binary, and (Linux) no glibc symbol above the 2.28 floor.
 set -euxo pipefail
 # Hermetic: no Cargo cache or git configuration of the build machine. A host or runner git config can require the LFS
 # filter for Rerun's test snapshots, and git-lfs is not in the build environment.
@@ -20,7 +20,15 @@ unset CONDA_BUILD
 # A rustc wrapper from a ~/.cargo/config.toml above the build directory (kache) remaps crate roots in file!(); the
 # release build stays hermetic without it.
 export RUSTC_WRAPPER=""
-export PKG_CONFIG_PATH="$PREFIX/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+# pkg-config sees libudev alone: x11-dl's build script stores the libdir of every X11 library it finds in the binary,
+# and the install-time prefix replacement then shifts the library names packed after it, so winit cannot load xlib.
+# The unwrapped pkg-config.bin, because conda's pkg-config wrapper always adds $PREFIX/lib/pkgconfig.
+if [[ "$target_platform" == linux-* ]]; then
+  mkdir -p "$SRC_DIR/pkgconfig"
+  ln -sfn "$PREFIX/lib/pkgconfig/libudev.pc" "$SRC_DIR/pkgconfig/libudev.pc"
+  unset PKG_CONFIG_PATH
+  export PKG_CONFIG="$BUILD_PREFIX/bin/pkg-config.bin" PKG_CONFIG_LIBDIR="$SRC_DIR/pkgconfig"
+fi
 cargo build --release --locked --manifest-path rust/Cargo.toml --target-dir target --bin rerun-canonical
 
 binary=target/release/rerun-canonical
@@ -28,6 +36,10 @@ binary=target/release/rerun-canonical
 # literal is not followed by a crate's src/).
 if grep -aqE '/kache/|/proc/self/cwd/src/' "$binary"; then
   echo "rerun-canonical carries compiler-cache paths" >&2
+  exit 1
+fi
+if grep -aqF -e "$PREFIX" -e host_env_placehold "$binary"; then
+  echo "rerun-canonical carries the build prefix" >&2
   exit 1
 fi
 if [[ "$target_platform" == linux-* ]]; then
