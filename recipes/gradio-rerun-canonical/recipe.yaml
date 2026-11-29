@@ -1,38 +1,62 @@
 # gradio-rerun 0.44.0 with the canonical Rerun web viewer (examples-monorepo packages/canonical-viewer: every viewer
-# extension) as its embedded viewer. Built from examples-monorepo recipes/gradio-rerun-src on our machines; this recipe
-# repackages the gradio_rerun wheel from the rerun-canonical release of the same commit. Gradio apps pin it instead of
-# the PyPI gradio-rerun wheel, so no environment compiles the web viewer itself.
+# extension) as its embedded viewer, built from source of the public monorepo at `commit` with its
+# recipes/gradio-rerun-src build script, patch and pins. Gradio apps pin it instead of the PyPI gradio-rerun wheel, so
+# no environment compiles the web viewer itself. Released together with rerun-canonical, at the same commit.
 context:
   version: "0.44.0"
-  # examples-monorepo commit the files were built from; the release is rerun-canonical-<version>-<commit>.
-  commit: "23b25e2"
+  commit: 3931c854e6f07a0fce5e8abed4c29ad79a809ce8
+  # rerun-io/gradio-rerun-viewer at the 0.44.0 tag: the commit of the monorepo's recipes/gradio-rerun-src at `commit`.
+  gradio_rerun_rev: edaf177d8e223ace1ee7b686acc5e3011b61b326
 
 package:
   name: gradio-rerun-canonical
   version: ${{ version }}
 
+# The layout the monorepo's recipes/gradio-rerun-src/build.sh expects (build.sh links the three packages it reads).
 source:
-  url: https://github.com/pablovela5620/ai-demos/releases/download/rerun-canonical-${{ version }}-${{ commit }}/gradio_rerun-${{ version }}-py3-none-any.whl
-  sha256: 1a0359033249f19cda0301f9fb3d4e569575fbdb9a440e0e4097218f3b36f969
-  # Kept as a file: the script unpacks it.
-  file_name: gradio_rerun.whl
+  - url: https://github.com/rerun-io/examples-monorepo/archive/${{ commit }}.tar.gz
+    sha256: d184efa37ee73f9e25d468e5be1e187878a5cf49743f4a20e9f4bd44e174478c
+    target_directory: monorepo
+  - url: https://github.com/rerun-io/gradio-rerun-viewer/archive/${{ gradio_rerun_rev }}.tar.gz
+    sha256: 38836b24a97c6008618735e6ac5c0ac1fd3526a2d67e82fa9946a9519434fc66
+    target_directory: gradio-rerun-viewer
+  # The stock @rerun-io/web-viewer package: the shell around the canonical re_viewer.js / re_viewer_bg.wasm.
+  - url: https://registry.npmjs.org/@rerun-io/web-viewer/-/web-viewer-${{ version }}.tgz
+    sha256: 2a4802e337c3c1eb7b6d7df5687723b927f52cfeb996a3b3fde0e0355c1ea558
+    target_directory: web-viewer-npm
 
 build:
-  # Raised with every release of this package (the commit alone does not order builds of one version).
-  number: 2
-  string: canonical_${{ commit }}_${{ build_number }}
+  # Continues the series of this package (raise it with every release: the commit alone does not order builds).
+  number: 3
+  string: canonical_${{ commit[:7] }}_${{ build_number }}
   noarch: python
   script:
-    # The wheel's files as they are, without its pip-only RECORD.
-    - python -c "import sys, zipfile; zipfile.ZipFile('gradio_rerun.whl').extractall(sys.argv[1])" "$SP_DIR"
-    - rm -f "$SP_DIR/gradio_rerun-${{ version }}.dist-info/RECORD"
+    file: build.sh
 
 requirements:
+  # The monorepo's recipes/gradio-rerun-src requirements.
+  build:
+    - rust 1.98.*
+    - rust-std-wasm32-unknown-unknown 1.98.1.*
+    - wasm-bindgen-cli ==0.2.129
+    - binaryen
+    - clang
+    - git
+    - patch
+    - nodejs 22.*
+    - pnpm 10.*
   host:
     - python 3.12.*
+    - pip
+    - hatchling
+    - hatch-fancy-pypi-readme >=24.1.0
+    - hatch-requirements-txt
+    - python-build
+    - gradio ==6.32.0
+    - rerun-sdk ==${{ version }}
   run:
     # The Python the examples-monorepo Gradio apps use and the import was verified on. Newer ones fail to import gradio
-    # itself today (3.13: pydantic and typing-inspection mismatch; 3.15: pydub finds no audioop); 3.14 imports.
+    # itself today (3.13: pydantic and typing-inspection mismatch; 3.15: pydub finds no audioop).
     - python 3.12.*
     - gradio >=6.0.0
     - rerun-sdk ==${{ version }}
