@@ -6,6 +6,9 @@ set -euxo pipefail
 # No git configuration of the build machine: a host or runner git config can require the LFS filter for Rerun's test
 # snapshots, and git-lfs is not in the build environment. (The monorepo script sets its own CARGO_HOME.)
 export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
+# The monorepo's web profile (fat LTO, one codegen unit) peaks at 29 GB in a single rustc; thin LTO fits the 16 GB
+# hosted runners.
+export CARGO_PROFILE_WEB_LTO=thin CARGO_PROFILE_WEB_CODEGEN_UNITS=16
 for patch_file in monorepo/recipes/gradio-rerun-src/patches/*.patch; do patch -p1 -d gradio-rerun-viewer < "$patch_file"; done
 # The script's layout: the web build reaches gsplat and depth-video-viewer as ../../<package> of canonical-viewer/rust.
 for package in canonical-viewer gsplat-rust-renderer depth-video-viewer; do
