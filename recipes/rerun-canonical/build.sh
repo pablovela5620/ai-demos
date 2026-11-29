@@ -38,10 +38,13 @@ if grep -aqE '/kache/|/proc/self/cwd/src/' "$binary"; then
   echo "rerun-canonical carries compiler-cache paths" >&2
   exit 1
 fi
-if grep -aqF -e "$PREFIX" -e host_env_placehold "$binary"; then
-  echo "rerun-canonical carries the build prefix" >&2
-  exit 1
-fi
+scan=0
+grep -aqF -e "$PREFIX" -e host_env_placehold "$binary" || scan=$?
+case $scan in
+  0) echo "rerun-canonical carries the build prefix" >&2; exit 1 ;;
+  1) ;;
+  *) echo "prefix scan of $binary failed (grep exit $scan)" >&2; exit 1 ;;
+esac
 if [[ "$target_platform" == linux-* ]]; then
   python - "$binary" <<'PY'
 import re, sys
