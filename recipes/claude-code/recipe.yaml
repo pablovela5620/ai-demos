@@ -1,5 +1,5 @@
 context:
-  version: "2.1.330"
+  version: "2.1.332"
 
 package:
   name: claude-code
@@ -12,15 +12,15 @@ source:
   - if: target_platform == "osx-arm64"
     then:
       url: https://registry.npmjs.org/@anthropic-ai/claude-code-darwin-arm64/-/claude-code-darwin-arm64-${{ version }}.tgz
-      sha256: b8c91d706567b670e4f2b6112199c5db3125ca237ac214e6143e7094bd0cb33b
+      sha256: 5595da3b4ae283732a85a8588c5f8c6bc50ad39d0dd3de678c4d6307dd9a079d
   - if: target_platform == "linux-64"
     then:
       url: https://registry.npmjs.org/@anthropic-ai/claude-code-linux-x64/-/claude-code-linux-x64-${{ version }}.tgz
-      sha256: 40ff30c5768723958032132065e6fcdd1e2dc3a2b3ff9a0bf36c6620ef1c40ef
+      sha256: 1c89f2f1e0bee93742cff8de9181fc07c702ce0651f1492bb3b97487d3a84af1
   - if: target_platform == "linux-aarch64"
     then:
       url: https://registry.npmjs.org/@anthropic-ai/claude-code-linux-arm64/-/claude-code-linux-arm64-${{ version }}.tgz
-      sha256: 5460d42c696670f4fd2a7ec619719edda14a576b28ee3c289b348ade96efbf6d
+      sha256: 171a15f1192f411094f606a6602d11617e20d69984733ded2a79e85d9f5cc236
 
 build:
   number: 0
