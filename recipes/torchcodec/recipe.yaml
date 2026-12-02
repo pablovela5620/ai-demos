@@ -1,0 +1,175 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
+#
+# STOPGAP: remove this recipe when conda-forge publishes torchcodec 1.0
+# (https://github.com/conda-forge/torchcodec-feedstock; it has 0.17.0 as of 2026-12-02).
+# Consumers pin `torchcodec >=1.0` with ai-demos first in their channels; once conda-forge has
+# 1.0, delete this directory and those consumers resolve conda-forge's build with no rename.
+# No ai-demos autobump touches this recipe (.github/workflows/autobump.yml bumps only the npm
+# recipes it lists), so do not add one: it would race conda-forge's own releases.
+#
+# Why: examples-monorepo needs 1.0's container-free VideoPacketDecoder (VideoCodecParameters +
+# Packet.from_bytes, device="cuda") to decode HEVC samples on NVDEC without an MP4 wrapper.
+#
+# Source: conda-forge/torchcodec-feedstock recipe/recipe.yaml for 0.17.0 (commit be638d7),
+# bumped to 1.0.0. Changes from the feedstock are marked "ai-demos:".
+
+context:
+  version: "1.0.0"
+  # 1: giflib 5.2 (build 0 had giflib 6.1, which torchvision for torch 2.12 cannot install next to).
+  build_number: 1
+  torch_proc_type: ${{ "cuda" ~ cuda_compiler_version | version_to_buildstring if cuda_compiler_version != "None" else "cpu" }}
+  # ensure arm_variant_type gets detected as a used variable
+  touch_arm_variant_type: ${{ arm_variant_type | default("None") }}
+
+# ai-demos: one output, `torchcodec`. The feedstock's second output, torchcodec-tests (upstream's
+# whole pytest suite), is dropped: CI here has no GPU and runs only the focused tests below.
+package:
+  name: torchcodec
+  version: ${{ version }}
+
+source:
+  - url: https://github.com/meta-pytorch/torchcodec/archive/refs/tags/v${{ version }}.tar.gz
+    sha256: ff087b25fbb705d4b5fb6600714b692e1a655db8a1d92d2d681090af921e32c2
+    patches:
+      # ai-demos: refreshed for 1.0.0 (same changes, new line offsets).
+      - use_conda_forge_libavif.patch
+      - use_conda_forge_giflib.patch
+      # ai-demos: fix_sampler_pytest_approx.patch is upstream in 1.0.0, and
+      # fix_third_party_interface_library_loading.patch only touches the dropped tests.
+      # The Windows patches are not needed (Linux only).
+
+build:
+  number: ${{ build_number }}
+  # ai-demos: Linux only, CUDA 13.0 only (variants.yaml). The guard also drops the zipped
+  # 12.9 variant if the repo-wide conda_build_config.yaml wins the merge.
+  skip:
+    - not linux
+    - cuda_compiler_version != "13.0"
+  # ai-demos: Python comes from the torchcodec_python key (see variants.yaml), not `python`.
+  string: ${{ torch_proc_type }}_py${{ torchcodec_python | version_to_buildstring }}_h${{ hash }}_${{ build_number }}
+  script:
+    file: build
+
+requirements:
+  build:
+    - if: build_platform != target_platform
+      then:
+        - python
+        - cross-python_${{ target_platform }}
+        - pytorch
+        - if: cuda_compiler_version != "None"
+          then:
+            - cuda-driver-dev
+            - cuda-cudart-dev
+            - cuda-nvrtc-dev
+            - cuda-nvtx-dev
+            - cuda-nvml-dev
+            - cuda-profiler-api
+            - libcublas-dev
+            - libcufft-dev
+            - libcurand-dev
+            - libcusolver-dev
+            - libcusparse-dev
+    - ${{ compiler('cxx') }}
+    - ${{ compiler('c') }}
+    - ${{ stdlib("c") }}
+    - if: cuda_compiler_version != "None"
+      then:
+        - ${{ compiler('cuda') }}
+    - if: cuda_compiler_version != "None" and linux and aarch64
+      then:
+        - arm-variant * ${{ arm_variant_type | default("None") }}
+    - cmake
+    - pkgconf
+    - ninja
+
+  host:
+    - python ${{ torchcodec_python }}.*
+    - pip
+    - scikit-build-core
+    # ai-demos: `ffmpeg`, `libtorch` and `pytorch` take their versions from variants.yaml
+    # (ffmpeg 8, torch 2.12), not conda-forge's global pinning (ffmpeg 9, torch 2.14).
+    - ffmpeg
+    # During the build, we link against the lgpl version of ffmpeg, to avoid license violation (and so we pass
+    # I_CONFIRM_THIS_IS_NOT_A_LICENSE_VIOLATION to the wheel build to confirm that we want indeed to link to conda-forge's
+    # ffmpeg. At runtime the user can install either lgpl or gpl ffmpeg as preferred
+    - ffmpeg * [build=lgpl_*]
+    - libtorch
+    - pytorch
+    # ai-demos: the feedstock's Windows CUDA 12.9 branch is dropped.
+    - libtorch * [build=${{ torch_proc_type }}*]
+    - pytorch * [build=${{ torch_proc_type }}*]
+    - pybind11
+    - libjpeg-turbo
+    - libpng
+    - zlib
+    - libwebp-base
+    - libavif
+    - giflib
+    - libheif * [build=lgpl_*]
+    - if: cuda_compiler_version != "None"
+      then:
+        # These are dev packages (headers etc.) for transitive dependencies of libtorch
+        - cuda-version ==${{ cuda_compiler_version }}
+        - if: linux
+          then:
+            - cuda-driver-dev
+            - nccl
+        - cuda-cudart-dev
+        - cuda-nvrtc-dev
+        - cuda-nvtx-dev
+        - cuda-nvml-dev
+        - cuda-profiler-api
+        - libcublas-dev
+        - libcufft-dev
+        - libcurand-dev
+        - libcusolver-dev
+        - libcusparse-dev
+        - libmagma-devel
+        - nvtx-c
+        # These are actual torchcodec deps
+        - libnvjpeg-dev
+  run:
+    - python ${{ torchcodec_python }}.*
+    # ai-demos: the feedstock's Windows CUDA 12.9 branch is dropped.
+    - pytorch * [build=${{ torch_proc_type }}*]
+
+tests:
+  - python:
+      imports:
+        - torchcodec
+        - torchcodec.decoders
+      pip_check: true
+  # ai-demos: the feedstock runs upstream's pytest suite in torchcodec-tests. These tests check
+  # the two things this stopgap exists for: the 1.0 version, and container-free decoding.
+  - files:
+      source:
+        - test/resources/h265_video.mp4
+      recipe:
+        - test_container_free_decode.py
+    requirements:
+      run:
+        # The ffmpeg CLI turns the MP4 into a raw HEVC (Annex B) stream: no container, no extradata.
+        - ffmpeg
+    script:
+      - python -c "import torchcodec; assert torchcodec.__version__.startswith('1.0.0'), torchcodec.__version__"
+      - ffmpeg -hide_banner -loglevel error -i test/resources/h265_video.mp4 -map 0:v:0 -c:v copy -bsf:v hevc_mp4toannexb -f hevc h265_video.hevc
+      - python test_container_free_decode.py test/resources/h265_video.mp4 h265_video.hevc
+  # ai-demos: torchcodec must install next to conda-forge's torchvision for the same torch
+  # (build 0 could not: giflib 6.1 vs torchvision's 5.2). Solving this test env is the check.
+  - requirements:
+      run:
+        - torchvision
+    script:
+      - python -c "import torchvision, torchcodec; print('torchvision', torchvision.__version__, 'with torchcodec', torchcodec.__version__)"
+
+about:
+  homepage: https://github.com/meta-pytorch/torchcodec
+  license: BSD-3-Clause
+  license_file:
+    - LICENSE
+  summary: TorchCodec is a Python library for decoding videos into PyTorch tensors, on CPU and CUDA GPU.
+
+extra:
+  recipe-maintainers:
+    - pablovela5620

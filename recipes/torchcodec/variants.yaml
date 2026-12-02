@@ -1,0 +1,33 @@
+# ai-demos: one torch and one ffmpeg, where the feedstock follows conda-forge's global pinning
+# (torch 2.14, ffmpeg 9). examples-monorepo runs torch 2.12 (CUDA 13.0) and pins ffmpeg 8.1.
+# The libtorch C++ ABI changes between torch minors, so the run export pins torch 2.12.
+c_compiler:
+  - gcc
+c_compiler_version:
+  - "13"
+cxx_compiler:
+  - gxx
+cxx_compiler_version:
+  - "13"
+cuda_compiler:
+  - cuda-nvcc
+cuda_compiler_version:
+  - "13.0"
+# Not `python`: ci-build passes the repo-wide conda_build_config.yaml (python 3.11) with
+# --variant-config, and that wins over this file for any key both set. This key is ours only.
+torchcodec_python:
+  - "3.12"
+  - "3.13"
+pytorch:
+  - "2.12"
+libtorch:
+  - "2.12"
+ffmpeg:
+  - "8"
+# conda-forge's global pin is giflib 6.1, but every torchvision for torch 2.12 (and libopenimageio 3.2.1)
+# needs giflib 5.2: with 6.1, torchcodec could not be installed next to torchvision.
+giflib:
+  - "5.2"
+# linux-aarch64 CUDA: conda-forge's cuda130 pytorch for aarch64 is the sbsa (server ARM) build.
+arm_variant_type:
+  - sbsa
