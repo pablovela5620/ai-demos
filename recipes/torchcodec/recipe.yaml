@@ -15,7 +15,8 @@
 
 context:
   version: "1.0.0"
-  build_number: 0
+  # 1: giflib 5.2 (build 0 had giflib 6.1, which torchvision for torch 2.12 cannot install next to).
+  build_number: 1
   torch_proc_type: ${{ "cuda" ~ cuda_compiler_version | version_to_buildstring if cuda_compiler_version != "None" else "cpu" }}
   # ensure arm_variant_type gets detected as a used variable
   touch_arm_variant_type: ${{ arm_variant_type | default("None") }}
@@ -154,6 +155,13 @@ tests:
       - python -c "import torchcodec; assert torchcodec.__version__.startswith('1.0.0'), torchcodec.__version__"
       - ffmpeg -hide_banner -loglevel error -i test/resources/h265_video.mp4 -map 0:v:0 -c:v copy -bsf:v hevc_mp4toannexb -f hevc h265_video.hevc
       - python test_container_free_decode.py test/resources/h265_video.mp4 h265_video.hevc
+  # ai-demos: torchcodec must install next to conda-forge's torchvision for the same torch
+  # (build 0 could not: giflib 6.1 vs torchvision's 5.2). Solving this test env is the check.
+  - requirements:
+      run:
+        - torchvision
+    script:
+      - python -c "import torchvision, torchcodec; print('torchvision', torchvision.__version__, 'with torchcodec', torchcodec.__version__)"
 
 about:
   homepage: https://github.com/meta-pytorch/torchcodec

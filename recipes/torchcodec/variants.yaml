@@ -24,6 +24,10 @@ libtorch:
   - "2.12"
 ffmpeg:
   - "8"
+# conda-forge's global pin is giflib 6.1, but every torchvision for torch 2.12 (and libopenimageio 3.2.1)
+# needs giflib 5.2: with 6.1, torchcodec could not be installed next to torchvision.
+giflib:
+  - "5.2"
 # linux-aarch64 CUDA: conda-forge's cuda130 pytorch for aarch64 is the sbsa (server ARM) build.
 arm_variant_type:
   - sbsa
