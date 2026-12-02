@@ -62,7 +62,7 @@ source:
 build:
   # Bump with every patch, script or pin edit: the build string has no hash, and CI skips a build string
   # that is already on the channel.
-  number: 0
+  number: 1
   # CEP 26: at most 64 characters.
   string: c${{ colmap_rev[:7] }}_cu130_sm${{ cuda_arch_tag }}_py312_${{ build_number }}
   skip: not linux
@@ -146,9 +146,12 @@ requirements:
     - if: target_platform == "linux-aarch64"
       then: libfaiss 1.14.3.* *_cuda
       else: libfaiss 1.10.0.* *_cuda
-    - libopenimageio 3.1.15.0.*
+    # 3.2.1.x is the first OpenImageIO built against ffmpeg 9 (examples-monorepo moves to 9.0); its builds that keep
+    # giflib 5.2, openexr 3.4 and libjxl 0.12 below, so those pins do not move.
+    - libopenimageio 3.2.1.*
     - giflib 5.2.2.*
-    - ffmpeg 8.1.2.*
+    - ffmpeg 9.0.*
+    - libjxl 0.12.*
     - libabseil 20260526.0.*
     - libprotobuf 7.35.1.*
     - openexr 3.4.15.*
