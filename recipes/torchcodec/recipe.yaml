@@ -15,9 +15,12 @@
 
 context:
   version: "1.0.0"
-  # 1: giflib 5.2 (build 0 had giflib 6.1, which torchvision for torch 2.12 cannot install next to).
-  build_number: 1
-  torch_proc_type: ${{ "cuda" ~ cuda_compiler_version | version_to_buildstring if cuda_compiler_version != "None" else "cpu" }}
+  # 2: the ffmpeg 9 builds with giflib 5.2. 1 was ffmpeg 8 with giflib 5.2 (CUDA only, py312 and py313),
+  # 0 was ffmpeg 8 with giflib 6.1. CUDA builds add 100 (see build.number).
+  build_number: 2
+  # ai-demos: the CPU/CUDA switch is the recipe-only key torchcodec_cuda ("None" or "13.0"), not
+  # cuda_compiler_version: the repo-wide conda_build_config.yaml sets that key to 12.9/13.0 and wins over variants.yaml.
+  torch_proc_type: ${{ "cuda" ~ torchcodec_cuda | version_to_buildstring if torchcodec_cuda != "None" else "cpu" }}
   # ensure arm_variant_type gets detected as a used variable
   touch_arm_variant_type: ${{ arm_variant_type | default("None") }}
 
@@ -39,9 +42,11 @@ source:
       # The Windows patches are not needed (Linux only).
 
 build:
-  number: ${{ build_number }}
-  # ai-demos: Linux only, CUDA 13.0 only (variants.yaml). The guard also drops the zipped
-  # 12.9 variant if the repo-wide conda_build_config.yaml wins the merge.
+  # ai-demos: CUDA builds get 100 more, so with __cuda the solver picks them over the CPU build
+  # (conda-forge's pytorch does the same: cpu _100, cuda _300). Without __cuda the CUDA build
+  # cannot install (its pytorch needs __cuda), so the CPU build is the only choice.
+  number: ${{ build_number + 100 if torchcodec_cuda != "None" else build_number }}
+  # ai-demos: Linux only. The repo-wide 12.9 variant is dropped; torchcodec_cuda picks CPU or CUDA 13.0.
   skip:
     - not linux
     - cuda_compiler_version != "13.0"
@@ -49,6 +54,9 @@ build:
   string: ${{ torch_proc_type }}_py${{ torchcodec_python | version_to_buildstring }}_h${{ hash }}_${{ build_number }}
   script:
     file: build
+    env:
+      # ai-demos: read by build.sh instead of cuda_compiler_version.
+      TORCHCODEC_CUDA: ${{ torchcodec_cuda }}
 
 requirements:
   build:
@@ -57,7 +65,7 @@ requirements:
         - python
         - cross-python_${{ target_platform }}
         - pytorch
-        - if: cuda_compiler_version != "None"
+        - if: torchcodec_cuda != "None"
           then:
             - cuda-driver-dev
             - cuda-cudart-dev
@@ -73,10 +81,10 @@ requirements:
     - ${{ compiler('cxx') }}
     - ${{ compiler('c') }}
     - ${{ stdlib("c") }}
-    - if: cuda_compiler_version != "None"
+    - if: torchcodec_cuda != "None"
       then:
         - ${{ compiler('cuda') }}
-    - if: cuda_compiler_version != "None" and linux and aarch64
+    - if: torchcodec_cuda != "None" and linux and aarch64
       then:
         - arm-variant * ${{ arm_variant_type | default("None") }}
     - cmake
@@ -88,7 +96,7 @@ requirements:
     - pip
     - scikit-build-core
     # ai-demos: `ffmpeg`, `libtorch` and `pytorch` take their versions from variants.yaml
-    # (ffmpeg 8, torch 2.12), not conda-forge's global pinning (ffmpeg 9, torch 2.14).
+    # (ffmpeg 9.0, torch 2.12), not conda-forge's global pinning (ffmpeg 9, torch 2.14).
     - ffmpeg
     # During the build, we link against the lgpl version of ffmpeg, to avoid license violation (and so we pass
     # I_CONFIRM_THIS_IS_NOT_A_LICENSE_VIOLATION to the wheel build to confirm that we want indeed to link to conda-forge's
@@ -107,10 +115,10 @@ requirements:
     - libavif
     - giflib
     - libheif * [build=lgpl_*]
-    - if: cuda_compiler_version != "None"
+    - if: torchcodec_cuda != "None"
       then:
         # These are dev packages (headers etc.) for transitive dependencies of libtorch
-        - cuda-version ==${{ cuda_compiler_version }}
+        - cuda-version ==${{ torchcodec_cuda }}
         - if: linux
           then:
             - cuda-driver-dev

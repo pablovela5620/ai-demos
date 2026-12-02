@@ -4,7 +4,8 @@ set -ex
 # whatever git repository happens to contain the work directory
 export BUILD_VERSION="${PKG_VERSION}"
 
-if [[ ${cuda_compiler_version} != "None" ]]; then
+# ai-demos: TORCHCODEC_CUDA (recipe.yaml) replaces cuda_compiler_version.
+if [[ ${TORCHCODEC_CUDA} != "None" ]]; then
    export ENABLE_CUDA=1
 else
    export ENABLE_CUDA=0
