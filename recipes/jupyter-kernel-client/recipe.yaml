@@ -1,0 +1,44 @@
+context:
+  version: "0.9.0"
+
+package:
+  name: jupyter-kernel-client
+  version: ${{ version }}
+
+source:
+  # google-colab-cli pins exactly 0.9.0; 1.0 renamed KernelClient.
+  # conda-forge stops at 0.6.0, and PyPI has only a wheel for 0.9.0.
+  url: https://files.pythonhosted.org/packages/7a/68/287315ba355aa93bda2e344de5febc45e6de1b47d8f4a5b69400b24cfdfd/jupyter_kernel_client-0.9.0-py3-none-any.whl
+  sha256: 77acb8f2f738d97625d6bd01ee8cf21c4d59790b7ba464108712db3870416f20
+  file_name: jupyter_kernel_client-0.9.0-py3-none-any.whl
+
+build:
+  number: 0
+  noarch: python
+  script:
+    - python -m installer --prefix="$PREFIX" jupyter_kernel_client-0.9.0-py3-none-any.whl
+
+requirements:
+  host:
+    - python 3.13.*
+    - python-installer
+  run:
+    - python >=3.9
+    - jupyter_client >=8.6.3
+    - jupyter_core
+    - jupyter-mimetypes
+    - requests
+    - traitlets >=5.3
+    - typing-extensions
+    - websocket-client
+
+tests:
+  - python:
+      imports:
+        - jupyter_kernel_client
+      pip_check: false
+
+about:
+  homepage: https://github.com/datalayer/jupyter-kernel-client
+  license: BSD-3-Clause
+  summary: "Jupyter kernel client over HTTP/WebSocket (dependency of google-colab-cli)"

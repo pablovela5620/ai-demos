@@ -1,0 +1,41 @@
+context:
+  version: "0.2.0"
+
+package:
+  name: jupyter-mimetypes
+  version: ${{ version }}
+
+source:
+  # Upstream publishes only a wheel (no sdist) on PyPI.
+  url: https://files.pythonhosted.org/packages/72/45/cb4671e13fed39f721066ad1a00714d4b607982b8d3e97a25f836198d1df/jupyter_mimetypes-0.2.0-py3-none-any.whl
+  sha256: e6dcd989258e3fc944365b656d9173191517e0e393bd878e97ce500e5b388527
+  file_name: jupyter_mimetypes-0.2.0-py3-none-any.whl
+
+build:
+  number: 0
+  noarch: python
+  script:
+    - python -m installer --prefix="$PREFIX" jupyter_mimetypes-0.2.0-py3-none-any.whl
+
+requirements:
+  host:
+    - python 3.13.*
+    - python-installer
+  run:
+    - python >=3.9
+    - typing-extensions
+    # pyarrow is imported lazily, only for pandas objects; the Colab CLI
+    # never sends those, so it is not a hard dependency here.
+  run_constraints:
+    - pyarrow >=14
+
+tests:
+  - python:
+      imports:
+        - jupyter_mimetypes
+      pip_check: false
+
+about:
+  homepage: https://github.com/datalayer/jupyter-mimetypes
+  license: BSD-3-Clause
+  summary: "Serialize Python objects to Jupyter MIME types (dependency of google-colab-cli)"
