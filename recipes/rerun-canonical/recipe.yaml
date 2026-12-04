@@ -5,7 +5,7 @@
 # osx-arm64 is published through the macOS staging job.
 context:
   version: "0.44.0"
-  commit: c1c81d0c0151c38196ad64acdffff763a0f41c72
+  commit: 250239d13ef712374ecd32aeba1ba1fe4c455fb8
   # The rev of the monorepo's recipes/brush-src/recipe.yaml at `commit`.
   brush_rev: 1388f74c6fe0236f68ee4915564bf00e9d2e3747
 
@@ -15,7 +15,7 @@ package:
 
 source:
   - url: https://github.com/rerun-io/examples-monorepo/archive/${{ commit }}.tar.gz
-    sha256: 5066d28ffb7c926a422ab50e1f8f0d5d9283c33cb17730e9785d8b2e2ba52a13
+    sha256: 9054fccb7ab3293cfb88ad02ca0f3947a3c0d4ef00591108e8d24b7e17eb6f83
     target_directory: monorepo
   - url: https://github.com/ArthurBrussee/brush/archive/${{ brush_rev }}.tar.gz
     sha256: 3ec885f92f45a1a321ce58ca01deefd86a671d468b27abf942f65a3bf2c15101
@@ -23,7 +23,7 @@ source:
 
 build:
   # Continues the series of this package (raise it with every release: the commit alone does not order builds).
-  number: 6
+  number: 7
   string: canonical_${{ commit[:7] }}_${{ build_number }}
   skip: target_platform not in ["linux-64", "linux-aarch64", "osx-arm64"]
   script:
@@ -89,6 +89,7 @@ tests:
   - script:
       - rerun-canonical --version
       - rerun-canonical mcp --help
+      - rerun-canonical server --help
 
 about:
   homepage: https://github.com/rerun-io/examples-monorepo/tree/main/packages/canonical-viewer
