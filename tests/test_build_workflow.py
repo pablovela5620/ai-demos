@@ -53,17 +53,17 @@ class BuildWorkflowTest(unittest.TestCase):
         )
         self.assertEqual(upload_step["with"]["retention-days"], 1)
 
-    def test_prebuilt_macos_uses_the_existing_publisher(self) -> None:
+    def test_prebuilt_packages_use_the_existing_publisher(self) -> None:
         """Publish verified fleet builds with CI credentials, without a local login."""
         workflow: dict[str, Any] = load_workflow()
         jobs: dict[str, Any] = workflow["jobs"]
-        stage: dict[str, Any] = jobs["stage-macos"]
+        stage: dict[str, Any] = jobs["stage-prebuilt"]
         self.assertEqual(stage["runs-on"], "ubuntu-latest")
         self.assertEqual(stage["permissions"], {"contents": "read"})
-        self.assertIn("stage-macos", jobs["upload"]["needs"])
-        self.assertIn("needs.stage-macos.result == 'success'", jobs["upload"]["if"])
+        self.assertIn("stage-prebuilt", jobs["upload"]["needs"])
+        self.assertIn("needs.stage-prebuilt.result == 'success'", jobs["upload"]["if"])
         verify: dict[str, Any] = next(
-            step for step in stage["steps"] if step.get("name") == "Verify prebuilt macOS packages"
+            step for step in stage["steps"] if step.get("name") == "Verify prebuilt packages"
         )
         self.assertIn("sha256sum --check", verify["run"])
         self.assertIn("paseo claude-code codex opencode ruler spirula pymobiledevice3", verify["run"])
