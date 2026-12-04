@@ -91,14 +91,16 @@ to avoid private-repository usage costs. In a checkout on that machine, run
 `pixi run check`, `pixi run test-blender-package`, then
 `TARGET_PLATFORM=osx-arm64 pixi run ci-build` and `pixi run test-canonical-packages`.
 
-Publish tested macOS packages through the same CI publisher as Linux. The
+Publish packages built and tested on fleet machines (macOS on the Mac mini; Linux too, when a hosted build
+takes too long) through the same CI publisher. The
 staging job accepts only the packages it allowlists (`paseo`, `claude-code`,
-`codex`, `opencode`, `ruler`, `spirula`, `pymobiledevice3`, `rerun-canonical`, and `antigravity-cli`), each at its
-recipe version. This
+`codex`, `opencode`, `ruler`, `spirula`, `pymobiledevice3`, `rerun-canonical`, `gradio-rerun-canonical`, and
+`antigravity-cli`), each at its recipe version. This
 does not need a personal Prefix login or a hosted Mac runner. Stage the
-packages in a temporary prerelease named `macos-staging-<full recipe commit SHA>`
-(marked as a prerelease, not the latest release),
-with a `SHA256SUMS` file containing only the staged filenames and hashes.
+packages in a temporary prerelease named `staging-<full recipe commit SHA>`
+(`macos-staging-<SHA>` also works; marked as a prerelease, not the latest release). Name each asset
+`<subdir>--<package file>` (`linux-64`, `linux-aarch64`, `osx-arm64` or `noarch`); a bare package file is osx-arm64.
+Add a `SHA256SUMS` file containing only the staged asset names and hashes.
 Dispatch `build.yml` on `main` with `prebuilt_release` set to that release
 name and `prebuilt_manifest_sha256` set to the hash of `SHA256SUMS`.
 CI checks every hash and each recipe version before using the existing
