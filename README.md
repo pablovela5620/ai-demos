@@ -59,6 +59,20 @@ together:
 4. After the upload, osx-arm64 `rerun-canonical` goes through the macOS staging below. Then the monorepo moves its
    `gradio-rerun-canonical` pins in a normal pull request.
 
+**Monorepo packages** — `tsdf-rs` and `depth-png` are Rust pyo3 packages of the public examples-monorepo
+(`packages/<name>`), prebuilt here so that installs outside the monorepo (Colab, simplerecon-inference, the fleet)
+skip the Rust build. Inside the monorepo they stay path source builds. Each recipe runs the monorepo recipe's
+`pip install` in `packages/<name>` of the monorepo archive at `commit`, for Python 3.12 (as the monorepo recipe).
+
+- Prebuild a package only when something outside the monorepo installs it. To add one (asmk-rs, insta360-io, ...),
+  copy `recipes/tsdf-rs`, change the name, path, import and summary, copy the `run` requirements of the monorepo
+  recipe (insta360-io pins `rerun-sdk`), and add it to the staging allowlist (`build.yml` and the list below). Path
+  dependencies on `../kornia-staging` build as they are: the archive holds the whole monorepo.
+- A release sets `commit` and the archive's `sha256` (same `curl` as above) and raises `build.number`. The build string
+  is `mono_<commit[:7]>_<number>`, so a consumer pins one monorepo commit with
+  `tsdf-rs = { version = "0.1.0", build = "mono_928dcd7_*", channel = "https://prefix.dev/ai-demos" }`.
+- The push to `main` builds linux-64 and linux-aarch64; osx-arm64 goes through the staging below.
+
 ## Adding a new recipe
 
 1. Create `recipes/<name>/recipe.yaml` following the [rattler-build recipe format](https://rattler-build.readthedocs.io/en/latest/reference/recipe_file/).
@@ -94,8 +108,8 @@ to avoid private-repository usage costs. In a checkout on that machine, run
 Publish packages built and tested on fleet machines (macOS on the Mac mini; Linux too, when a hosted build
 takes too long) through the same CI publisher. The
 staging job accepts only the packages it allowlists (`paseo`, `claude-code`,
-`codex`, `opencode`, `ruler`, `spirula`, `pymobiledevice3`, `rerun-canonical`, `gradio-rerun-canonical`, and
-`antigravity-cli`), each at its recipe version. This
+`codex`, `opencode`, `ruler`, `spirula`, `pymobiledevice3`, `rerun-canonical`, `gradio-rerun-canonical`,
+`antigravity-cli`, `tsdf-rs`, and `depth-png`), each at its recipe version. This
 does not need a personal Prefix login or a hosted Mac runner. Stage the
 packages in a temporary prerelease named `staging-<full recipe commit SHA>`
 (`macos-staging-<SHA>` also works; marked as a prerelease, not the latest release). Name each asset

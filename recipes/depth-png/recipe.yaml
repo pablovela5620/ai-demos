@@ -1,0 +1,56 @@
+# depth-png: the examples-monorepo's lossless 8/16-bit depth PNG codec (pyo3 module depth_png), prebuilt from
+# packages/depth-png of the public monorepo at `commit`, so consumers outside the monorepo (Colab, the fleet) install it
+# instead of compiling it. Steps as the monorepo's packages/depth-png/recipe.yaml. A release moves `commit` and the
+# archive's sha256 and raises the build number (README, "Monorepo packages").
+context:
+  version: "0.1.0"
+  commit: 928dcd70afc87c8dd577945be1866f4e4382d3f2
+
+package:
+  name: depth-png
+  version: ${{ version }}
+
+source:
+  url: https://github.com/rerun-io/examples-monorepo/archive/${{ commit }}.tar.gz
+  sha256: 82e209dfe2407368dd70ddb66920b06b24a297dd2fef617e9a3ef4040266567a
+
+build:
+  # Raise with every release: the commit alone does not order builds of one version.
+  number: 0
+  string: mono_${{ commit[:7] }}_${{ build_number }}
+  skip: target_platform not in ["linux-64", "linux-aarch64", "osx-arm64"]
+  script:
+    - cd packages/depth-png
+    - ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+
+requirements:
+  build:
+    - ${{ compiler('rust') }}
+    # The C compiler links the extension. Named on macOS because the repository's conda_build_config.yaml sets gcc for
+    # every platform.
+    - if: linux
+      then:
+        - ${{ compiler('c') }}
+        - ${{ stdlib('c') }}
+      else:
+        - clang_osx-arm64
+        - macosx_deployment_target_osx-arm64 11.0.*
+  host:
+    # One Python: the module installs into lib/python3.12/site-packages, which another Python does not search (pyo3's
+    # abi3 does not change that). A second Python needs a second build.
+    - python 3.12.*
+    - pip
+    - maturin >=1.9.4,<2
+  run:
+    - python 3.12.*
+    - numpy
+
+tests:
+  - python:
+      imports:
+        - depth_png
+      pip_check: false
+
+about:
+  homepage: https://github.com/rerun-io/examples-monorepo/tree/main/packages/depth-png
+  summary: Lossless 8/16-bit greyscale PNG encoding and decoding for depth images (Rust, zlib-rs), as the Python module depth_png
