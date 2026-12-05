@@ -65,8 +65,9 @@ skip the Rust build. Inside the monorepo they stay path source builds. Each reci
 `pip install` in `packages/<name>` of the monorepo archive at `commit`, for Python 3.12 (as the monorepo recipe).
 
 - Prebuild a package only when something outside the monorepo installs it. To add one (asmk-rs, insta360-io, ...),
-  copy `recipes/tsdf-rs`, change the name, path, import and summary, and add it to the staging allowlist
-  (`build.yml` and the list below).
+  copy `recipes/tsdf-rs`, change the name, path, import and summary, copy the `run` requirements of the monorepo
+  recipe (insta360-io pins `rerun-sdk`), and add it to the staging allowlist (`build.yml` and the list below). Path
+  dependencies on `../kornia-staging` build as they are: the archive holds the whole monorepo.
 - A release sets `commit` and the archive's `sha256` (same `curl` as above) and raises `build.number`. The build string
   is `mono_<commit[:7]>_<number>`, so a consumer pins one monorepo commit with
   `tsdf-rs = { version = "0.1.0", build = "mono_928dcd7_*", channel = "https://prefix.dev/ai-demos" }`.
