@@ -4,7 +4,7 @@
 # no environment compiles the web viewer itself. Released together with rerun-canonical, at the same commit.
 context:
   version: "0.44.0"
-  commit: 250239d13ef712374ecd32aeba1ba1fe4c455fb8
+  commit: 015a91bef13666aade440918224188c94e6a0b6a
   # rerun-io/gradio-rerun-viewer at the 0.44.0 tag: the commit of the monorepo's recipes/gradio-rerun-src at `commit`.
   gradio_rerun_rev: edaf177d8e223ace1ee7b686acc5e3011b61b326
 
@@ -15,7 +15,7 @@ package:
 # The layout the monorepo's recipes/gradio-rerun-src/build.sh expects (build.sh links the three packages it reads).
 source:
   - url: https://github.com/rerun-io/examples-monorepo/archive/${{ commit }}.tar.gz
-    sha256: 9054fccb7ab3293cfb88ad02ca0f3947a3c0d4ef00591108e8d24b7e17eb6f83
+    sha256: 072334cd2a8963e99a093ec5b105c0c93f8275a03af93af3b4167079998eabef
     target_directory: monorepo
   - url: https://github.com/rerun-io/gradio-rerun-viewer/archive/${{ gradio_rerun_rev }}.tar.gz
     sha256: 38836b24a97c6008618735e6ac5c0ac1fd3526a2d67e82fa9946a9519434fc66
@@ -27,7 +27,7 @@ source:
 
 build:
   # Continues the series of this package (raise it with every release: the commit alone does not order builds).
-  number: 5
+  number: 6
   string: canonical_${{ commit[:7] }}_${{ build_number }}
   noarch: python
   script:
