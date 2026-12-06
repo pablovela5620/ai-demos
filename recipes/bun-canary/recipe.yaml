@@ -1,0 +1,60 @@
+context:
+  # A pinned Bun canary with the fast zlib/Brotli/zstd encoders (oven-sh/bun PRs #49603, #49979),
+  # which no stable release has yet. Bump by hand: autobump follows npm `latest`, not canaries.
+  npm_version: "1.4.5-canary.20261205.1"
+  # What this binary reports (`bun --revision`): it is built from oven-sh/bun 5557d1c7c, which has both PRs.
+  # npm's gitHead for the canary is a later commit.
+  revision: "1.4.6-canary.1+5557d1c7c"
+  version: ${{ npm_version | replace("-", ".") }}
+
+package:
+  name: bun-canary
+  version: ${{ version }}
+
+# The official npm tarballs (package/bin/bun); the sha256 values are checked against npm's sha512 integrity.
+# linux-64 is the AVX2 build, not -baseline: the encoders use the wider SIMD.
+source:
+  - if: target_platform == "linux-64"
+    then:
+      url: https://registry.npmjs.org/@oven/bun-linux-x64/-/bun-linux-x64-${{ npm_version }}.tgz
+      sha256: c01750128c2c9f7f80a60aaa43ed41d04f2851037069b7e0acea66dab88687f8
+  - if: target_platform == "linux-aarch64"
+    then:
+      url: https://registry.npmjs.org/@oven/bun-linux-aarch64/-/bun-linux-aarch64-${{ npm_version }}.tgz
+      sha256: ee939b09db40c0c31d2c9dd6b9ce416d0548c2fdc0b99ff8250ec89b4f333fde
+  - if: target_platform == "osx-arm64"
+    then:
+      url: https://registry.npmjs.org/@oven/bun-darwin-aarch64/-/bun-darwin-aarch64-${{ npm_version }}.tgz
+      sha256: fa2a3d5d7a6a9e67e651757597cf2381c8606095415c99da1e457f11ea781e8b
+
+build:
+  number: 0
+  script: build.sh
+  dynamic_linking:
+    binary_relocation: false
+    missing_dso_allowlist:
+      - "**"
+
+requirements:
+  run: []
+
+tests:
+  - package_contents:
+      bin:
+        - bun-canary
+  - script:
+      - bun-canary --version
+      - test "$(bun-canary --revision)" = "${{ revision }}"
+      - bun-canary brotli_roundtrip.ts
+    files:
+      recipe:
+        - brotli_roundtrip.ts
+
+about:
+  homepage: https://bun.com
+  repository: https://github.com/oven-sh/bun
+  license: MIT
+  summary: Bun canary build as bun-canary, installable next to conda-forge bun
+  description: |
+    Repackages one pinned npm canary of Bun. The executable is bin/bun-canary, so this package and
+    conda-forge `bun` (bin/bun) can be in one environment without a file clash.
