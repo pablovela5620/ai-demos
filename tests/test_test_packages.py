@@ -26,7 +26,7 @@ def load_script() -> ModuleType:
 
 
 class TestPackagesTest(unittest.TestCase):
-    """ci-build skips recipe tests; the canonical viewer packages run theirs before upload."""
+    """ci-build skips recipe tests; the named packages (canonical viewer, bun-canary) run theirs before upload."""
 
     def test_selects_only_the_named_packages(self) -> None:
         """A name matches its own packages, not a longer name that ends with it."""
@@ -44,13 +44,13 @@ class TestPackagesTest(unittest.TestCase):
             selected: list[Path] = load_script().built_packages(output, ["rerun-canonical", "gradio-rerun-canonical"])
             self.assertEqual([path.relative_to(output).as_posix() for path in selected], sorted(files[:2]))
 
-    def test_build_job_tests_the_canonical_packages_after_building(self) -> None:
+    def test_build_job_runs_the_recipe_tests_after_building(self) -> None:
         """The step follows the build, in the same job, through the pixi task."""
         workflow: Any = yaml.safe_load(WORKFLOW_PATH.read_text(encoding="utf-8"))
         names: list[str] = [step.get("name", "") for step in workflow["jobs"]["build"]["steps"]]
-        test_step: dict[str, Any] = workflow["jobs"]["build"]["steps"][names.index("Test the canonical viewer packages")]
-        self.assertGreater(names.index("Test the canonical viewer packages"), names.index("Build packages"))
-        self.assertEqual(test_step["run"], "pixi run test-canonical-packages")
+        test_step: dict[str, Any] = workflow["jobs"]["build"]["steps"][names.index("Run the recipe tests of the built packages")]
+        self.assertGreater(names.index("Run the recipe tests of the built packages"), names.index("Build packages"))
+        self.assertEqual(test_step["run"], "pixi run test-built-packages")
 
 
 if __name__ == "__main__":
