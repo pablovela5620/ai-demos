@@ -5,7 +5,7 @@
 # osx-arm64 is published through the macOS staging job.
 context:
   version: "0.44.0"
-  commit: 015a91bef13666aade440918224188c94e6a0b6a
+  commit: 56876ac5e17d3567d81de7c27f0f2c330d40daa7
   # The rev of the monorepo's recipes/brush-src/recipe.yaml at `commit`.
   brush_rev: 1388f74c6fe0236f68ee4915564bf00e9d2e3747
 
@@ -15,7 +15,7 @@ package:
 
 source:
   - url: https://github.com/rerun-io/examples-monorepo/archive/${{ commit }}.tar.gz
-    sha256: 072334cd2a8963e99a093ec5b105c0c93f8275a03af93af3b4167079998eabef
+    sha256: 56606784b48d4f2564953cfbf106c0de2cc30e005023dd6f31c0769e49624476
     target_directory: monorepo
   - url: https://github.com/ArthurBrussee/brush/archive/${{ brush_rev }}.tar.gz
     sha256: 3ec885f92f45a1a321ce58ca01deefd86a671d468b27abf942f65a3bf2c15101
@@ -23,7 +23,7 @@ source:
 
 build:
   # Continues the series of this package (raise it with every release: the commit alone does not order builds).
-  number: 8
+  number: 9
   string: canonical_${{ commit[:7] }}_${{ build_number }}
   skip: target_platform not in ["linux-64", "linux-aarch64", "osx-arm64"]
   script:
