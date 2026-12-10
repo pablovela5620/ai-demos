@@ -1,5 +1,5 @@
 context:
-  version: "3.12.0"
+  version: "3.13.1"
 
 package:
   name: splat-transform
@@ -7,7 +7,7 @@ package:
 
 source:
   url: https://registry.npmjs.org/@playcanvas/splat-transform/-/splat-transform-${{ version }}.tgz
-  sha256: cc7606899d53a798d451372437a5efe3cb615764b0954f36fd5db16e5bb81e36
+  sha256: cb40f249375f5089618120340018ff03dc49822a1b9644c4cc6b66f0674d673f
 
 build:
   number: 0
