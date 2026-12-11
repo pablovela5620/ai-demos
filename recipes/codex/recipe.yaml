@@ -1,5 +1,5 @@
 context:
-  version: "0.171.0"
+  version: "0.177.1"
 
 package:
   name: codex
@@ -15,15 +15,15 @@ source:
   - if: target_platform == "osx-arm64"
     then:
       url: https://registry.npmjs.org/@openai/codex/-/codex-${{ version }}-darwin-arm64.tgz
-      sha256: 185e1c789e5fd528390c1a89a6968dca791e9aa3138db830d53afffdc9079ae3
+      sha256: 7005e10cf41dde67993db63053be3c791be5ae1eb4bc09b5bf13b7d6bb49705b
   - if: target_platform == "linux-64"
     then:
       url: https://registry.npmjs.org/@openai/codex/-/codex-${{ version }}-linux-x64.tgz
-      sha256: e13d67afb0533cc6160b5f4140e4ad07e2acd87adbaa081bbf69b82e90cf4e55
+      sha256: 26b4b7fdce1219ec28debee321fa1472d18272c08a2ca1c8d041f81dd9c23eb1
   - if: target_platform == "linux-aarch64"
     then:
       url: https://registry.npmjs.org/@openai/codex/-/codex-${{ version }}-linux-arm64.tgz
-      sha256: 26ae27788c7d962ae64321aba4673f918b99b40c4655246930bf962fa5b81b01
+      sha256: b2bbde9e66367ec499d9b59dbeac1757f5634ac2f1c68f40c52a9dcb1a832756
 
 build:
   number: 0
