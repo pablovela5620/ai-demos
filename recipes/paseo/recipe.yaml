@@ -1,5 +1,5 @@
 context:
-  version: "0.18.2"
+  version: "0.21.1"
 
 package:
   name: paseo
@@ -8,7 +8,7 @@ package:
 
 source:
   - url: https://registry.npmjs.org/@getpaseo/cli/-/cli-${{ version }}.tgz
-    sha256: 9058e84b68cb8bbfdac386ea8eeb6a6aed8f04bc01c32a677b07694c5872b3e4
+    sha256: 455daadd0da3ce0963e2e7863c72fc8f9686fc103ced0b790239f52320656d4f
   - url: https://raw.githubusercontent.com/getpaseo/paseo/v${{ version }}/LICENSE
     sha256: 79d5aedce6aa0adc547336dc1bd34c5cc9308ba110fac7079ed97515ee573ad3
 
@@ -43,9 +43,9 @@ requirements:
     - make
     - python 3.12.*
   host:
-    - nodejs >=20
+    - nodejs >=22.16.0
   run:
-    - nodejs >=20
+    - nodejs >=22.16.0
 
 tests:
   - package_contents:

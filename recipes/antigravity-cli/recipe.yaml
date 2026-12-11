@@ -1,8 +1,8 @@
 context:
-  version: "1.5.21"
+  version: "1.5.29"
   # The release path carries a build id next to the version (see the platform
   # manifests at https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/<platform>.json).
-  build_id: "6662629461196800"
+  build_id: "4984632496750592"
   release: https://storage.googleapis.com/antigravity-public/antigravity-cli/${{ version }}-${{ build_id }}
 
 package:
@@ -15,15 +15,15 @@ source:
   - if: target_platform == "linux-64"
     then:
       url: ${{ release }}/linux-x64/cli_linux_x64.tar.gz
-      sha256: 45c992ac7a08475fe895a4fc7cbb865f62d8454027f2f5174a5902c4621b426b
+      sha256: 617ab53be8c77ad6c496ca9d3d108f569612b82785d639c69c45b0075b263555
   - if: target_platform == "linux-aarch64"
     then:
       url: ${{ release }}/linux-arm/cli_linux_arm64.tar.gz
-      sha256: e12d1b26e0da0010b0fe1a83f5934e3a335be287cd909128f81d91ecb0473400
+      sha256: b9669b72775e0fe604ae71389b2b4fd34bf4a0dc8ed4edae7806349a677a6a20
   - if: target_platform == "osx-arm64"
     then:
       url: ${{ release }}/darwin-arm/cli_mac_arm64.tar.gz
-      sha256: e16448a245531879074e2959eb03b181defa25f5b8e70dfb5b2d7a0e9fac1342
+      sha256: 66fd36a9d337ab7328d1c5fc617724c2bc1e4cd42918c4cb59dcaa8e4c26e664
 
 build:
   number: 0
