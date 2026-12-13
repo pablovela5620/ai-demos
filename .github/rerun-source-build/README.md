@@ -46,10 +46,13 @@ producer exited after 2.0 s and the producer file and the live client both held
 flush and the live client for about 27 s. Each `rerun --save` client needs its
 own `--port`: the default viewer port may belong to a catalog.
 
-The second patch, `rerun-0.44.0-proxy-slow-reader.patch`, fixes a stalled live-proxy
-reader blocking the logger and all viewers: Rerun's broadcast channel waits forever
-by design. It allows overflow after one second so the stalled reader skips ahead.
-Verify it with `test_stalled_receiver_does_not_block_sender` and the end-to-end
+The second patch, `rerun-0.44.0-proxy-slow-reader.patch`, fixes a stalled or
+stuttering live-proxy reader blocking the logger and all viewers: Rerun's broadcast
+channel waits forever by design. It allows overflow after 100 ms and stays
+overflowing until both message count and bytes in flight drain below half their
+limits, so a slow or stuttering reader skips ahead without repeatedly pausing other
+viewers. Verify it with `test_stalled_receiver_does_not_block_sender`,
+`test_stuttering_receiver_does_not_repeatedly_block_sender`, and the end-to-end
 frozen-reader check: fresh clients receive bytes, the producer file keeps growing,
 and port 19879 is free at the end. Drop this patch when upstream Rerun stops
 blocking on a stalled broadcast receiver.
