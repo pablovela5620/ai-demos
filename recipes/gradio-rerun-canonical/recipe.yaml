@@ -1,12 +1,12 @@
-# gradio-rerun 0.44.0 with the canonical Rerun web viewer (examples-monorepo packages/canonical-viewer: every viewer
+# gradio-rerun 0.46.1 with the canonical Rerun web viewer (examples-monorepo packages/canonical-viewer: every viewer
 # extension) as its embedded viewer, built from source of the public monorepo at `commit` with its
 # recipes/gradio-rerun-src build script, patch and pins. Gradio apps pin it instead of the PyPI gradio-rerun wheel, so
 # no environment compiles the web viewer itself. Released together with rerun-canonical, at the same commit.
 context:
-  version: "0.44.0"
-  commit: 56876ac5e17d3567d81de7c27f0f2c330d40daa7
-  # rerun-io/gradio-rerun-viewer at the 0.44.0 tag: the commit of the monorepo's recipes/gradio-rerun-src at `commit`.
-  gradio_rerun_rev: edaf177d8e223ace1ee7b686acc5e3011b61b326
+  version: "0.46.1"
+  commit: c5bfde766413f2959ebc5e180383cad43d5144da
+  # rerun-io/gradio-rerun-viewer at the 0.46.1 tag: the commit of the monorepo's recipes/gradio-rerun-src at `commit`.
+  gradio_rerun_rev: c879ad2f1c8b3e8f5ebf8da4c4b7f1af9395f86f
 
 package:
   name: gradio-rerun-canonical
@@ -15,19 +15,19 @@ package:
 # The layout the monorepo's recipes/gradio-rerun-src/build.sh expects (build.sh links the three packages it reads).
 source:
   - url: https://github.com/rerun-io/examples-monorepo/archive/${{ commit }}.tar.gz
-    sha256: 56606784b48d4f2564953cfbf106c0de2cc30e005023dd6f31c0769e49624476
+    sha256: cac4a8162bbe53f93747fd660ca9d9252874e341b58d0020f95b4bb700afaf72
     target_directory: monorepo
   - url: https://github.com/rerun-io/gradio-rerun-viewer/archive/${{ gradio_rerun_rev }}.tar.gz
-    sha256: 38836b24a97c6008618735e6ac5c0ac1fd3526a2d67e82fa9946a9519434fc66
+    sha256: 0e5a1db9b7369709448df5558aa7cbeda4163368acb430fe4057eefa6c9040dc
     target_directory: gradio-rerun-viewer
   # The stock @rerun-io/web-viewer package: the shell around the canonical re_viewer.js / re_viewer_bg.wasm.
   - url: https://registry.npmjs.org/@rerun-io/web-viewer/-/web-viewer-${{ version }}.tgz
-    sha256: 2a4802e337c3c1eb7b6d7df5687723b927f52cfeb996a3b3fde0e0355c1ea558
+    sha256: e269b2f4d4f9cabcea8a9a9590db978cf1aea96aa596f598c65509915574213a
     target_directory: web-viewer-npm
 
 build:
   # Continues the series of this package (raise it with every release: the commit alone does not order builds).
-  number: 7
+  number: 8
   string: canonical_${{ commit[:7] }}_${{ build_number }}
   noarch: python
   script:
@@ -38,7 +38,7 @@ requirements:
   build:
     - rust 1.98.*
     - rust-std-wasm32-unknown-unknown 1.98.1.*
-    - wasm-bindgen-cli ==0.2.129
+    - wasm-bindgen-cli ==0.2.130
     - binaryen
     - clang
     - git
@@ -72,4 +72,4 @@ tests:
 
 about:
   homepage: https://github.com/rerun-io/examples-monorepo/tree/main/recipes/gradio-rerun-src
-  summary: gradio-rerun 0.44.0 with the canonical Rerun web viewer (every examples-monorepo viewer extension)
+  summary: gradio-rerun 0.46.1 with the canonical Rerun web viewer (every examples-monorepo viewer extension)
