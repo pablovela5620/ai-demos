@@ -5,7 +5,7 @@
 # osx-arm64 is published through the macOS staging job.
 context:
   version: "0.46.1"
-  commit: f00b0d5b1fa1f13ca57668625f3cae453fae164a  # TODO: update to merged main SHA after brush/94ee1d8f-pin merges
+  commit: 6218210a823b337b78179741f4641d9f4e65d747  # TODO: update to merged main SHA after brush/94ee1d8f-pin merges
   # The rev of the monorepo's recipes/brush-src/recipe.yaml at `commit`.
   brush_rev: 94ee1d8fdf540fcb2eae984ac993d9699cf6594b
 

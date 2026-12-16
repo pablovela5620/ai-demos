@@ -7,7 +7,7 @@ set -euxo pipefail
 export CARGO_HOME="$SRC_DIR/.cargo" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
 
 # Brush as the monorepo's recipes/brush-src builds it, where the gsplat Cargo workspace looks for it.
-for patch_file in monorepo/recipes/brush-src/patches/*.patch; do patch -p1 -d brush-src < "$patch_file"; done
+for patch_file in monorepo/recipes/brush-src/patches/*.patch; do patch -p1 --fuzz=0 -d brush-src < "$patch_file"; done
 mkdir -p monorepo/packages/gsplat-rust-renderer/target
 ln -sfn "$SRC_DIR/brush-src" monorepo/packages/gsplat-rust-renderer/target/brush-src
 
