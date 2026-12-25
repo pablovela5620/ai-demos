@@ -2,17 +2,26 @@
 # extension) as its embedded viewer, built from source of the public monorepo at `commit` with its
 # recipes/gradio-rerun-src build script, patch and pins. Gradio apps pin it instead of the PyPI gradio-rerun wheel, so
 # no environment compiles the web viewer itself. Released together with rerun-canonical, at the same commit.
+#
+# rerun-web-viewer-canonical is the same web viewer build as a plain npm module, for JavaScript apps (Vite, ...): the
+# stock @rerun-io/web-viewer 0.46.1 package with the canonical re_viewer.js and re_viewer_bg.wasm, installed to
+# $PREFIX/share/rerun-web-viewer-canonical/npm. One staging build makes the files of both packages, so one release
+# compiles the web viewer once and both carry the same wasm.
 context:
   version: "0.46.1"
   commit: c5bfde766413f2959ebc5e180383cad43d5144da
   # rerun-io/gradio-rerun-viewer at the 0.46.1 tag: the commit of the monorepo's recipes/gradio-rerun-src at `commit`.
   gradio_rerun_rev: c879ad2f1c8b3e8f5ebf8da4c4b7f1af9395f86f
+  # Of both packages (rattler-build does not pass a top-level build number or string to outputs that inherit a staging
+  # build). Continues the series of gradio-rerun-canonical: raise it with every release, the commit alone does not
+  # order builds.
+  build_number: 8
 
-package:
+recipe:
   name: gradio-rerun-canonical
   version: ${{ version }}
 
-# The layout the monorepo's recipes/gradio-rerun-src/build.sh expects (build.sh links the three packages it reads).
+# The layout the monorepo's recipes/gradio-rerun-src/build.sh expects (build-web.sh links the three packages it reads).
 source:
   - url: https://github.com/rerun-io/examples-monorepo/archive/${{ commit }}.tar.gz
     sha256: cac4a8162bbe53f93747fd660ca9d9252874e341b58d0020f95b4bb700afaf72
@@ -25,51 +34,95 @@ source:
     sha256: e269b2f4d4f9cabcea8a9a9590db978cf1aea96aa596f598c65509915574213a
     target_directory: web-viewer-npm
 
-build:
-  # Continues the series of this package (raise it with every release: the commit alone does not order builds).
-  number: 8
-  string: canonical_${{ commit[:7] }}_${{ build_number }}
-  noarch: python
-  script:
-    file: build.sh
+outputs:
+  - staging:
+      name: canonical-web-build
+    build:
+      # Not named build.sh: rattler-build runs a recipe's build.sh for every output without a script, so for both packages.
+      script:
+        file: build-web.sh
+    requirements:
+      # The monorepo's recipes/gradio-rerun-src requirements.
+      build:
+        - rust 1.98.*
+        - rust-std-wasm32-unknown-unknown 1.98.1.*
+        - wasm-bindgen-cli ==0.2.130
+        - binaryen
+        - clang
+        - git
+        - patch
+        - nodejs 22.*
+        - pnpm 10.*
+      host:
+        - python 3.12.*
+        - pip
+        - hatchling
+        - hatch-fancy-pypi-readme >=24.1.0
+        - hatch-requirements-txt
+        - python-build
+        - gradio ==6.32.0
+        - rerun-sdk ==${{ version }}
 
-requirements:
-  # The monorepo's recipes/gradio-rerun-src requirements.
-  build:
-    - rust 1.98.*
-    - rust-std-wasm32-unknown-unknown 1.98.1.*
-    - wasm-bindgen-cli ==0.2.130
-    - binaryen
-    - clang
-    - git
-    - patch
-    - nodejs 22.*
-    - pnpm 10.*
-  host:
-    - python 3.12.*
-    - pip
-    - hatchling
-    - hatch-fancy-pypi-readme >=24.1.0
-    - hatch-requirements-txt
-    - python-build
-    - gradio ==6.32.0
-    - rerun-sdk ==${{ version }}
-  run:
-    # The Python the examples-monorepo Gradio apps use and the import was verified on. Newer ones fail to import gradio
-    # itself today (3.13: pydantic and typing-inspection mismatch; 3.15: pydub finds no audioop).
-    - python 3.12.*
-    - gradio >=6.0.0
-    - rerun-sdk ==${{ version }}
-  run_constraints:
-    # The same import package: never beside the stock build.
-    - gradio-rerun <0
+  - package:
+      name: gradio-rerun-canonical
+    inherit:
+      from: canonical-web-build
+      run_exports: false
+    build:
+      number: ${{ build_number }}
+      string: canonical_${{ commit[:7] }}_${{ build_number }}
+      noarch: python
+      files:
+        - lib/python3.12/site-packages/**
+    requirements:
+      host:
+        - python 3.12.*
+      run:
+        # The Python the examples-monorepo Gradio apps use and the import was verified on. Newer ones fail to import
+        # gradio itself today (3.13: pydantic and typing-inspection mismatch; 3.15: pydub finds no audioop).
+        - python 3.12.*
+        - gradio >=6.0.0
+        - rerun-sdk ==${{ version }}
+      run_constraints:
+        # The same import package: never beside the stock build.
+        - gradio-rerun <0
+    tests:
+      - python:
+          imports:
+            - gradio_rerun
+          pip_check: false
+    about:
+      homepage: https://github.com/rerun-io/examples-monorepo/tree/main/recipes/gradio-rerun-src
+      summary: gradio-rerun 0.46.1 with the canonical Rerun web viewer (every examples-monorepo viewer extension)
 
-tests:
-  - python:
-      imports:
-        - gradio_rerun
-      pip_check: false
-
-about:
-  homepage: https://github.com/rerun-io/examples-monorepo/tree/main/recipes/gradio-rerun-src
-  summary: gradio-rerun 0.46.1 with the canonical Rerun web viewer (every examples-monorepo viewer extension)
+  - package:
+      name: rerun-web-viewer-canonical
+    inherit:
+      from: canonical-web-build
+      run_exports: false
+    build:
+      number: ${{ build_number }}
+      string: canonical_${{ commit[:7] }}_${{ build_number }}
+      noarch: generic
+      files:
+        - share/rerun-web-viewer-canonical/**
+    tests:
+      - package_contents:
+          files:
+            - share/rerun-web-viewer-canonical/npm/package.json
+            - share/rerun-web-viewer-canonical/npm/index.js
+            - share/rerun-web-viewer-canonical/npm/index.d.ts
+            - share/rerun-web-viewer-canonical/npm/re_viewer.js
+            - share/rerun-web-viewer-canonical/npm/re_viewer.d.ts
+            - share/rerun-web-viewer-canonical/npm/re_viewer_bg.wasm
+      - files:
+          recipe:
+            - test-npm-module.mjs
+        requirements:
+          run:
+            - nodejs 22.*
+        script:
+          - node test-npm-module.mjs "$PREFIX/share/rerun-web-viewer-canonical/npm" ${{ version }}
+    about:
+      homepage: https://github.com/rerun-io/examples-monorepo/tree/main/packages/canonical-viewer
+      summary: The canonical Rerun web viewer (every examples-monorepo viewer extension) as the npm module @rerun-io/web-viewer 0.46.1
