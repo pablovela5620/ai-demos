@@ -45,19 +45,37 @@ Built `.conda` packages are written to `output/`.
 2. If `version` changed, update the `sha256` hash for each source archive.
 3. Push to `main` — CI will build and upload the new version automatically.
 
-**Canonical viewer** — `rerun-canonical` and `gradio-rerun-canonical` build from source of the public
+**Canonical viewer** — `rerun-canonical`, `gradio-rerun-canonical` and `rerun-web-viewer-canonical` build from source of the public
 [examples-monorepo](https://github.com/rerun-io/examples-monorepo) at one commit (its `packages/canonical-viewer`
-recipe steps and `recipes/gradio-rerun-src` build script). A release is one pull request that changes both recipes
-together:
+recipe steps and `recipes/gradio-rerun-src` build script). There are two recipes: `recipes/gradio-rerun-canonical`
+compiles the web viewer once and writes both web packages (a rattler-build staging output, so a build by hand needs
+`--experimental`). A release is one pull request that changes both recipes
+together, and so moves all three packages:
 
 1. Set `commit` to the full monorepo commit and update the archive's `sha256` in both
    (`curl -sL https://github.com/rerun-io/examples-monorepo/archive/<commit>.tar.gz | sha256sum`).
 2. Copy any changed pin from the monorepo at that commit: `brush_rev` and its archive hash
    (`recipes/brush-src/recipe.yaml`), `gradio_rerun_rev` and the npm tarball (`recipes/gradio-rerun-src/recipe.yaml`),
    and the build requirements of both monorepo recipes.
-3. Raise both `build.number`s; `version` stays the Rerun tag. The build string is `canonical_<commit[:7]>_<number>`.
+3. Raise `build.number` in `rerun-canonical` and `build_number` (of both web packages) in `gradio-rerun-canonical`;
+   `version` stays the Rerun tag. The build string is `canonical_<commit[:7]>_<number>`.
 4. After the upload, osx-arm64 `rerun-canonical` goes through the macOS staging below. Then the monorepo moves its
-   `gradio-rerun-canonical` pins in a normal pull request.
+   `gradio-rerun-canonical` pins in a normal pull request, and JavaScript apps move their
+   `rerun-web-viewer-canonical` pins.
+
+`rerun-web-viewer-canonical` is the canonical web viewer as a plain npm module, for JavaScript apps (Vite, ...): the
+stock `@rerun-io/web-viewer` package of the same version (same API and typings) with the canonical `re_viewer.js` and
+`re_viewer_bg.wasm`. It installs to `$CONDA_PREFIX/share/rerun-web-viewer-canonical/npm`. An app pins it in `pixi.toml`:
+
+```toml
+rerun-web-viewer-canonical = { version = "==0.46.1", build = "canonical_c5bfde7_8", channel = "https://prefix.dev/ai-demos" }
+```
+
+and points pnpm at the installed folder in `package.json` (the path is relative to that file):
+
+```json
+"dependencies": { "@rerun-io/web-viewer": "link:.pixi/envs/default/share/rerun-web-viewer-canonical/npm" }
+```
 
 **Monorepo packages** — `tsdf-rs` and `depth-png` are Rust pyo3 packages of the public examples-monorepo
 (`packages/<name>`), prebuilt here so that installs outside the monorepo (Colab, simplerecon-inference, the fleet)
@@ -109,7 +127,7 @@ Publish packages built and tested on fleet machines (macOS on the Mac mini; Linu
 takes too long) through the same CI publisher. The
 staging job accepts only the packages it allowlists (`paseo`, `claude-code`,
 `codex`, `opencode`, `ruler`, `spirula`, `pymobiledevice3`, `rerun-canonical`, `gradio-rerun-canonical`,
-`antigravity-cli`, `tsdf-rs`, and `depth-png`), each at its recipe version. This
+`rerun-web-viewer-canonical`, `antigravity-cli`, `tsdf-rs`, and `depth-png`), each at its recipe version. This
 does not need a personal Prefix login or a hosted Mac runner. Stage the
 packages in a temporary prerelease named `staging-<full recipe commit SHA>`
 (`macos-staging-<SHA>` also works; marked as a prerelease, not the latest release). Name each asset

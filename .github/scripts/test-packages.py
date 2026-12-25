@@ -2,8 +2,8 @@
 
 ``ci-build`` passes ``--no-test``: many recipes here need a GPU or a device for their tests. The packages named on the
 command line run their own recipe tests (``rattler-build test``) on the built file before anything is uploaded; the
-canonical viewer's are ``rerun-canonical --version`` / ``mcp --help`` and ``import gradio_rerun``. A package that this
-run did not build (``--skip-existing``) is not tested.
+canonical viewer's are ``rerun-canonical --version`` / ``mcp --help``, ``import gradio_rerun`` and a load of the npm
+module in Node. A package that this run did not build (``--skip-existing``) is not tested.
 
 Usage: python .github/scripts/test-packages.py OUTPUT_DIR NAME...
 """
