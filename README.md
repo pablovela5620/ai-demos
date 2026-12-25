@@ -77,6 +77,13 @@ and points pnpm at the installed folder in `package.json` (the path is relative 
 "dependencies": { "@rerun-io/web-viewer": "link:.pixi/envs/default/share/rerun-web-viewer-canonical/npm" }
 ```
 
+Vite needs nothing more for a production build. Its dev server refuses files outside the app's folder (403 on the
+wasm), so an app in a subfolder beside `.pixi` also allows the module in `vite.config.js`:
+
+```js
+server: { fs: { allow: [".", realpathSync("node_modules/@rerun-io/web-viewer")] } }  // realpathSync from "node:fs"
+```
+
 **Monorepo packages** — `tsdf-rs` and `depth-png` are Rust pyo3 packages of the public examples-monorepo
 (`packages/<name>`), prebuilt here so that installs outside the monorepo (Colab, simplerecon-inference, the fleet)
 skip the Rust build. Inside the monorepo they stay path source builds. Each recipe runs the monorepo recipe's
