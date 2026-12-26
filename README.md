@@ -68,7 +68,7 @@ stock `@rerun-io/web-viewer` package of the same version (same API and typings) 
 `re_viewer_bg.wasm`. It installs to `$CONDA_PREFIX/share/rerun-web-viewer-canonical/npm`. An app pins it in `pixi.toml`:
 
 ```toml
-rerun-web-viewer-canonical = { version = "==0.46.1", build = "canonical_c5bfde7_8", channel = "https://prefix.dev/ai-demos" }
+rerun-web-viewer-canonical = { version = "==0.46.1", build = "canonical_4271516_9", channel = "https://prefix.dev/ai-demos" }
 ```
 
 and points pnpm at the installed folder in `package.json` (the path is relative to that file):
