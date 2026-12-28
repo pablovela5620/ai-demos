@@ -1,5 +1,5 @@
 context:
-  version: "0.3.46"
+  version: "0.3.47"
 
 package:
   name: ruler
@@ -7,7 +7,7 @@ package:
 
 source:
   url: https://registry.npmjs.org/@intellectronica/ruler/-/ruler-${{ version }}.tgz
-  sha256: 1f56209ff25b9d07c118fb74061804711e5d23665bcd67573025fc6220c44366
+  sha256: 57cd2bf1d615578b2282570ff556ffd2db2acae78fa9c9b087a747fcb024310e
 
 build:
   number: 0
