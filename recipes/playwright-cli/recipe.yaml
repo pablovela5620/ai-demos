@@ -1,5 +1,5 @@
 context:
-  version: "0.1.25"
+  version: "0.1.27"
 
 package:
   name: playwright-cli
@@ -7,10 +7,10 @@ package:
 
 source:
   url: https://registry.npmjs.org/@playwright/cli/-/cli-${{ version }}.tgz
-  sha256: 4559e4674cb5d10a03e0c15e9f5c892dcfa4f5d8703c49146594b4af322480f4
+  sha256: 88e1ce23f4d36bb2f0106f94a063c5e9c512c4ed5b498462f068ec03bf7889d5
 
 build:
-  number: 1
+  number: 0
   # Pure JavaScript (npm, no native parts, install scripts skipped): one package for every platform,
   # so the Linux CI publishes it for macOS too and no Mac build step is needed.
   noarch: generic
